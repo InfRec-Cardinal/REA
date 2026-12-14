@@ -130,10 +130,10 @@ export function createEpisodeStore({ path = null, maxSessions = 200, maxStepsPer
 
   /**
    * Read the file, then compact it to what is still in memory (the newest sessions, each capped to its
-   * newest steps). Read, apply and rewrite run as one job on the append queue, so a record() that
-   * arrives while the file is being read is appended after the compaction, never overwritten by it.
+   * newest steps), unless compact is false for inspection. Read, apply and rewrite run as one job
+   * on the append queue, so a record arriving while reading is appended after compaction.
    */
-  function load() {
+  function load({ compact = true } = {}) {
     if (path === null) {
       loaded = true;
       return Promise.resolve({ loaded: 0, sessions: 0 });
@@ -149,13 +149,13 @@ export function createEpisodeStore({ path = null, maxSessions = 200, maxStepsPer
       }
       let count = 0;
       let total = 0;
-      const parsed = [];
+      const parsed = compact ? [] : null;
       for (const line of text.split(/\r?\n/u)) {
         if (!line.trim()) continue;
         total += 1;
         try {
           const record = JSON.parse(line);
-          parsed.push([line, record]);
+          parsed?.push([line, record]);
           if (apply(record)) count += 1;
         } catch {
           /* a corrupt line is skipped, never fatal */
@@ -163,6 +163,7 @@ export function createEpisodeStore({ path = null, maxSessions = 200, maxStepsPer
       }
       lines = total;
       loaded = true;
+      if (!parsed) return { loaded: count, sessions: sessions.size };
       const keptLines = parsed
         .filter(([, record]) => {
           const entry = sessions.get(record.s);

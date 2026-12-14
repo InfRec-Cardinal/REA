@@ -62,8 +62,10 @@ memory rotates and clears those stores. Run logs are written under `eval/out/`.
 npm run eval:episodes -- runtime/memory/episodes.jsonl --task reach-doorway
 ```
 
-The output groups recorded sessions by task and reports execution, routing,
-review and timing fields. Task success requires an environment evaluator or
+The command reads the source JSONL without compacting or rewriting it. It reports
+all recorded steps in the retained sessions (up to 100,000 sessions); memory usage
+scales with input size. The output groups sessions by task and reports execution,
+routing, review and timing fields. Task success requires an environment evaluator or
 robot-side measurement; command acknowledgements alone do not provide it.
 
 For simulator adapters, see [RoboTwin](../docs/benchmarks/robotwin.md),
