@@ -25,8 +25,9 @@ async function main() {
   const VALUED = new Set(["--task"]); // flags that take a value; --json is a switch
   const positional = process.argv.slice(2).filter((value, index, all) => !value.startsWith("--") && !(index > 0 && VALUED.has(all[index - 1])));
   const path = positional[0] ?? "runtime/memory/episodes.jsonl";
-  const store = createEpisodeStore({ path, maxSessions: 100000 });
-  const loaded = await store.load();
+  // Inspection must not change the recorded evidence or use the live memory step cap.
+  const store = createEpisodeStore({ path, maxSessions: 100000, maxStepsPerSession: Infinity });
+  const loaded = await store.load({ compact: false });
   if (!loaded.sessions) {
     console.error(`no sessions in ${path}`);
     process.exit(2);
